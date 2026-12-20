@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samantha Oliveira — Ilustrações</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Fundo colorido animado -->
+  <div class="bg-canvas" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <span class="blob blob-4"></span>
+  </div>
+
+  <!-- Cabeçalho discreto -->
+  <header class="site-header">
+    <nav class="top-nav">
+      <a href="#" class="nav-brand">S.O.</a>
+      <div class="nav-actions">
+        <a href="#galeria" class="nav-link">Galeria</a>
+        <a href="#contato" class="nav-link">Contato</a>
+        <button id="theme-toggle" class="theme-btn" aria-label="Alternar tema claro e escuro">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-text">Escuro</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Portfólio Ilustrado</p>
+      <h1 class="artist-name">
+        Samantha <span class="gradient-text">Oliveira</span>
+      </h1>
+      <p class="artist-tagline">
+        Arte vibrante, traços livres e histórias em cor.
+      </p>
+    </div>
+  </header>
+
+  <main id="galeria" class="gallery-container">
+    <section class="masonry-grid" id="gallery">
+      <!-- Carregado automaticamente pelo JS -->
+    </section>
+  </main>
+
+  <!-- Seção de Contato discreta -->
+  <section id="contato" class="contact-section">
+    <div class="contact-card">
+      <p class="contact-eyebrow">Vamos conversar</p>
+      <h2 class="contact-title">Encomendas &amp; Contato</h2>
+      <p class="contact-text">
+        Quer uma ilustração sob medida ou saber mais sobre alguma obra? Mande uma mensagem.
+      </p>
+
+      <div class="contact-links">
+        <a href="mailto:contato@samanthaoliveira.com" class="contact-btn">
+          ✉️ E-mail
+        </a>
+        <a href="https://instagram.com/seuusuario" target="_blank" rel="noopener noreferrer" class="contact-btn">
+          📸 Instagram
+        </a>
+        <a href="https://wa.me/5500000000000" target="_blank" rel="noopener noreferrer" class="contact-btn">
+          💬 WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="year"></span> Samantha Oliveira. Todos os direitos reservados.</p>
+  </footer>
+
+  <!-- Pop-up em resolução original (Lightbox com navegação) -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button id="lightbox-close" class="lightbox-btn lightbox-close" aria-label="Fechar imagem">&times;</button>
+    <button id="lightbox-prev" class="lightbox-btn lightbox-nav lightbox-prev" aria-label="Imagem anterior">&#10094;</button>
+    
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+
+    <button id="lightbox-next" class="lightbox-btn lightbox-nav lightbox-next" aria-label="Próxima imagem">&#10095;</button>
+  </div>
+
+  <script>
+    // 1. Ano automático
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 2. Tema Claro / Escuro
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeText = document.getElementById('theme-text');
+
+    const savedTheme = localStorage.getItem('theme-v2') || 'light';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(nextTheme);
+      localStorage.setItem('theme-v2', nextTheme);
+    });
+
+    function applyTheme(theme) {
+      html.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Claro';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Escuro';
+      }
+    }
+
+    // 3. Galeria Dinâmica (img-1 a img-8: .jpg | img-9 a img-29: .jpeg)
+    const gallery = document.getElementById('gallery');
+    const totalImages = 29;
+    const items = [];
+    const accentClasses = ['accent-coral', 'accent-yellow', 'accent-teal', 'accent-pink'];
+
+    for (let i = 1; i <= totalImages; i++) {
+      const ext = i <= 8 ? 'jpg' : 'jpeg';
+      const src = `images/img-${i}.${ext}`;
+      const title = `Ilustração #${i}`;
+      items.push({ src, title });
+
+      const figure = document.createElement('figure');
+      const accent = accentClasses[(i - 1) % accentClasses.length];
+      figure.className = `art-card reveal ${accent}`;
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = title;
+      img.loading = 'lazy';
+
+      figure.appendChild(img);
+      gallery.appendChild(figure);
+
+      const index = i - 1;
+      img.addEventListener('click', () => openLightbox(index));
+
+      // Efeito interativo 3D suave ao passar o mouse
+      figure.addEventListener('mousemove', (e) => {
+        const rect = figure.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        figure.style.transform = `perspective(700px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-6px)`;
+      });
+
+      figure.addEventListener('mouseleave', () => {
+        figure.style.transform = '';
+      });
+    }
+
+    // 4. Animação de entrada ao rolar a página
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach((card) => observer.observe(card));
+
+    // 5. Lightbox com navegação anterior / próxima
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const closeBtn = document.getElementById('lightbox-close');
+    const prevBtn = document.getElementById('lightbox-prev');
+    const nextBtn = document.getElementById('lightbox-next');
+
+    let currentIndex = 0;
+
+    function openLightbox(index) {
+      currentIndex = index;
+      updateLightboxImage();
+      lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateLightboxImage() {
+      const item = items[currentIndex];
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.title;
+      lightboxCaption.textContent = `${item.title} (${currentIndex + 1} / ${items.length})`;
+    }
+
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + items.length) % items.length;
+      updateLightboxImage();
+    }
+
+    function showNext() {
+      currentIndex = (currentIndex + 1) % items.length;
+      updateLightboxImage();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeLightbox);
+    prevBtn.addEventListener('click', showPrev);
+    nextBtn.addEventListener('click', showNext);
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target.classList.contains('lightbox-content')) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === 'ArrowRight') showNext();
+    });
+  </script>
+</body>
+</html>
